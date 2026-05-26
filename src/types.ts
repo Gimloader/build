@@ -17,6 +17,8 @@ interface BaseConfig {
     outdir?: string;
     /** Esbuild plugins to use when building the plugin/library */
     plugins?: Plugin[];
+    /** Whether imported css files should automatically be injected */
+    injectCss?: boolean;
     /** Options to be passed to esbuild's build and context functions */
     esbuildOptions?: BuildOptions;
 }

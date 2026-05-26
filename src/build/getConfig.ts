@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createHeader } from './addHeaders.js';
 import { SingleConfigSchemaType, WorkspaceConfigSchemaType } from './schema.js';
+import injectCss from './injectCss.js';
 
 // In order of precedence
 export const configFiles = [
@@ -42,6 +43,10 @@ export function createEsbuildConfig(config: SingleConfigSchemaType, baseConfig?:
     if(config.plugins) plugins.push(...config.plugins);
     if(baseConfig?.plugins) plugins.push(...baseConfig.plugins);
 
+    // Add the injectCss plugin if needed
+    const shouldInjectCss = config.injectCss ?? baseConfig?.injectCss;
+    if(shouldInjectCss) plugins.push(injectCss());
+
     return {
         entryPoints: [input],
         mainFields: ["svelte", "browser", "module", "main"],
@@ -55,9 +60,7 @@ export function createEsbuildConfig(config: SingleConfigSchemaType, baseConfig?:
         },
         jsx: "transform",
         jsxFactory: "GL.React.createElement",
-        loader: {
-            ".css": "text"
-        },
+        loader: shouldInjectCss ? undefined : { ".css": "text" },
         ...baseConfig?.esbuildOptions,
         ...config.esbuildOptions
     }
