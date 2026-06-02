@@ -22,6 +22,7 @@ The configuration for the workspace is housed in the file gimloader.config.js in
 - `alias`: An object mapping short names for scripts to the path to them.
 - `autoAlias`: An array of paths to directories that will have all their subdirectories automatically aliased.
 - `plugins`: An array of Esbuild plugins to use.
+- `injectCss`: Whether imported css files should automatically be injected.
 - `esbuildOptions`: Options to pass to esbuild.
 
 ### Script Config
@@ -44,6 +45,7 @@ Config is housed in the file gimloader.config.js in the folder where the script 
 - `gamemodes`: A list of gamemode ids that `api.net.onLoad` will only trigger in by default.
 - `outdir`: Where to output the bundled script ("./build" by default). Set to null for the directory root.
 - `plugins`: An array of Esbuild plugins to use.
+- `injectCss`: Whether imported css files should automatically be injected.
 - `esbuildOptions`: Options to pass to esbuild.
 - `deprecated`: A message if the script should no longer be used.
 - `changelog`: A list of changes to display when the user updates to the current version.

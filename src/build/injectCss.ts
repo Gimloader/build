@@ -1,5 +1,6 @@
 import type { Plugin } from "esbuild";
 import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 export default function injectCss(): Plugin {
     return {
@@ -11,13 +12,15 @@ export default function injectCss(): Plugin {
                 const resolved = await build.resolve(args.path, {
                     kind: "import-statement",
                     resolveDir: args.resolveDir,
-                    pluginData: "skip-resolve"
+                    pluginData: "skip-resolve",
                 });
 
-                return { path: resolved.path, namespace: "inject-css-ns" };
+                const relativePath = path.relative(process.cwd(), resolved.path);
+
+                return { path: relativePath, namespace: "inject-css" };
             });
 
-            build.onLoad({ filter: /.*/, namespace: "inject-css-ns" }, async (args) => {
+            build.onLoad({ filter: /.*/, namespace: "inject-css" }, async (args) => {
                 const css = await readFile(args.path, "utf-8");
                 const contents = `api.UI.addStyles(\`${css}\`);`;
 
