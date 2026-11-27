@@ -19,6 +19,11 @@ interface BaseConfig {
     plugins?: Plugin[];
     /** Whether imported css files should automatically be injected */
     injectCss?: boolean;
+    /**
+     * Caps the number of previous versions which will be included in the changelog.
+     * The most recent entries will be prioritized.
+     */
+    maxChangelogVersions?: number;
     /** Options to be passed to esbuild's build and context functions */
     esbuildOptions?: BuildOptions;
 }

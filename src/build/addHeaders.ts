@@ -1,6 +1,7 @@
-import { SingleConfigSchemaType } from './schema.js';
+import { compareSemver } from '../util.js';
+import { SingleConfigSchemaType, WorkspaceConfigSchemaType } from './schema.js';
 
-export function createHeader(config: SingleConfigSchemaType) {
+export function createHeader(config: SingleConfigSchemaType, baseConfig?: WorkspaceConfigSchemaType) {
     let meta = `/**
  * @name ${config.name}
  * @description ${config.description}
@@ -16,19 +17,19 @@ export function createHeader(config: SingleConfigSchemaType) {
 
     const libs = config.needsLibs ?? config.libs;
     if(libs) {
-        for(let lib of libs) {
+        for(const lib of libs) {
             meta += `\n * @needsLib ${lib}`;
         }
     }
 
     if(config.optionalLibs) {
-        for(let lib of config.optionalLibs) {
+        for(const lib of config.optionalLibs) {
             meta += `\n * @optionalLib ${lib}`;
         }
     }
 
     if(config.needsPlugins) {
-        for(let plugin of config.needsPlugins) {
+        for(const plugin of config.needsPlugins) {
             meta += `\n * @needsPlugin ${plugin}`;
         }
     }
@@ -38,14 +39,38 @@ export function createHeader(config: SingleConfigSchemaType) {
     }
     
     if(config.gamemodes) {
-        for(let gamemode of config.gamemodes) {
+        for(const gamemode of config.gamemodes) {
             meta += `\n * @gamemode ${gamemode}`;
         }
     }
     
     if(config.changelog) {
-        for(let change of config.changelog) {
-            meta += `\n * @changelog ${change}`;
+        const maxChangelogVersions = config.maxChangelogVersions ?? baseConfig?.maxChangelogVersions;
+        if(maxChangelogVersions === undefined) {
+            for(const change of config.changelog) {
+                meta += `\n * @changelog ${change}`;
+            }
+        } else {
+            const versionRegex = /\s*\[(\d+(?:\.\d+)*)\]/;
+            const versionEntries: Record<string, string[]> = {};
+            const blankEntries: string[] = [];
+
+            for(const change of config.changelog) {
+                const match = change.match(versionRegex);
+                if(match) {
+                    versionEntries[match[1]] ??= [];
+                    versionEntries[match[1]].push(change);
+                } else {
+                    blankEntries.push(change);
+                }
+            }
+
+            const versions = Object.keys(versionEntries).sort(compareSemver).slice(0, maxChangelogVersions);
+            for(const version of versions) {
+                for(const change of versionEntries[version]) {
+                    meta += `\n * @changelog ${change}`;
+                }
+            }
         }
     }
 

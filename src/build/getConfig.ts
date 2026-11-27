@@ -56,7 +56,7 @@ export function createEsbuildConfig(config: SingleConfigSchemaType, baseConfig?:
         format: "esm",
         plugins,
         banner: {
-            "js": createHeader(config)
+            "js": createHeader(config, baseConfig)
         },
         jsx: "transform",
         jsxFactory: "GL.React.createElement",

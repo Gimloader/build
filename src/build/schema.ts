@@ -19,6 +19,7 @@ export const SingleConfigSchema = z.object({
     outdir: z.nullable(z.string()).optional(),
     plugins: z.array(z.any()).optional(),
     injectCss: z.boolean().optional(),
+    maxChangelogVersions: z.number().optional(),
     esbuildOptions: z.record(z.string(), z.any()).optional(),
     isLibrary: z.boolean().optional(),
     deprecated: z.string().optional(),
@@ -34,6 +35,7 @@ export const WorkspaceConfigSchema = z.object({
     outdir: z.string().optional(),
     plugins: z.array(z.any()).optional(),
     injectCss: z.boolean().optional(),
+    maxChangelogVersions: z.number().optional(),
     esbuildOptions: z.record(z.string(), z.any()).optional(),
     alias: z.record(z.string(), z.string()).optional().default({}).transform((obj) => {
         // make the keys lowercase
