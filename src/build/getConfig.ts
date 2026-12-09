@@ -59,7 +59,8 @@ export function createEsbuildConfig(config: SingleConfigSchemaType, baseConfig?:
             "js": createHeader(config, baseConfig)
         },
         jsx: "transform",
-        jsxFactory: "GL.React.createElement",
+        jsxFactory: "api.React.createElement",
+        jsxFragment: "api.React.Fragment",
         loader: shouldInjectCss ? undefined : { ".css": "text" },
         ...baseConfig?.esbuildOptions,
         ...config.esbuildOptions
