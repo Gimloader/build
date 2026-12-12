@@ -1,5 +1,11 @@
+import type { Dependency } from '../types.js';
 import { compareSemver } from '../util.js';
 import { SingleConfigSchemaType, WorkspaceConfigSchemaType } from './schema.js';
+
+function formatDep(dep: Dependency) {
+    if (typeof dep === "string") return dep;
+    return `${dep.name}${dep.url ? ` | ${dep.url}` : ""}`
+}
 
 export function createHeader(config: SingleConfigSchemaType, baseConfig?: WorkspaceConfigSchemaType) {
     let meta = `/**
@@ -17,20 +23,20 @@ export function createHeader(config: SingleConfigSchemaType, baseConfig?: Worksp
 
     const libs = config.needsLibs ?? config.libs;
     if(libs) {
-        for(const lib of libs) {
-            meta += `\n * @needsLib ${lib}`;
+        for(let lib of libs) {
+            meta += `\n * @needsLib ${formatDep(lib)}`;
         }
     }
 
     if(config.optionalLibs) {
-        for(const lib of config.optionalLibs) {
-            meta += `\n * @optionalLib ${lib}`;
+        for(let lib of config.optionalLibs) {
+            meta += `\n * @optionalLib ${formatDep(lib)}`;
         }
     }
 
     if(config.needsPlugins) {
-        for(const plugin of config.needsPlugins) {
-            meta += `\n * @needsPlugin ${plugin}`;
+        for(let plugin of config.needsPlugins) {
+            meta += `\n * @needsPlugin ${formatDep(plugin)}`;
         }
     }
 
