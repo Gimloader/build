@@ -17,6 +17,13 @@ interface BaseConfig {
     outdir?: string;
     /** Esbuild plugins to use when building the plugin/library */
     plugins?: Plugin[];
+    /** Whether imported css files should automatically be injected */
+    injectCss?: boolean;
+    /**
+     * Caps the number of previous versions which will be included in the changelog.
+     * The most recent entries will be prioritized.
+     */
+    maxChangelogVersions?: number;
     /** Options to be passed to esbuild's build and context functions */
     esbuildOptions?: BuildOptions;
 }
@@ -61,7 +68,7 @@ export type SingleConfig = (PluginTypes | LibraryTypes) & BaseConfig & {
      */
     needsPlugins?: Dependency[];
     /** A list of gamemode ids that `api.net.onLoad` will only trigger in by default. */
-    gamemodes?: string[];
+    gamemodes?: ("*" | "2d" | "1d" | "official" | "official-2d" | "creative" | "unknown" | string & {})[];
     /** A message if the script should no longer be used. */
     deprecated?: string;
     /** A list of changes to display when the user updates to the current version. */

@@ -1,12 +1,13 @@
-import { Dependency } from '../types.js';
-import { SingleConfigSchemaType } from './schema.js';
+import type { Dependency } from '../types.js';
+import { compareSemver } from '../util.js';
+import { SingleConfigSchemaType, WorkspaceConfigSchemaType } from './schema.js';
 
 function formatDep(dep: Dependency) {
     if (typeof dep === "string") return dep;
     return `${dep.name}${dep.url ? ` | ${dep.url}` : ""}`
 }
 
-export function createHeader(config: SingleConfigSchemaType) {
+export function createHeader(config: SingleConfigSchemaType, baseConfig?: WorkspaceConfigSchemaType) {
     let meta = `/**
  * @name ${config.name}
  * @description ${config.description}
@@ -44,14 +45,38 @@ export function createHeader(config: SingleConfigSchemaType) {
     }
     
     if(config.gamemodes) {
-        for(let gamemode of config.gamemodes) {
+        for(const gamemode of config.gamemodes) {
             meta += `\n * @gamemode ${gamemode}`;
         }
     }
     
     if(config.changelog) {
-        for(let change of config.changelog) {
-            meta += `\n * @changelog ${change}`;
+        const maxChangelogVersions = config.maxChangelogVersions ?? baseConfig?.maxChangelogVersions;
+        if(maxChangelogVersions === undefined) {
+            for(const change of config.changelog) {
+                meta += `\n * @changelog ${change}`;
+            }
+        } else {
+            const versionRegex = /\s*\[(\d+(?:\.\d+)*)\]/;
+            const versionEntries: Record<string, string[]> = {};
+            const blankEntries: string[] = [];
+
+            for(const change of config.changelog) {
+                const match = change.match(versionRegex);
+                if(match) {
+                    versionEntries[match[1]] ??= [];
+                    versionEntries[match[1]].push(change);
+                } else {
+                    blankEntries.push(change);
+                }
+            }
+
+            const versions = Object.keys(versionEntries).sort(compareSemver).slice(0, maxChangelogVersions);
+            for(const version of versions) {
+                for(const change of versionEntries[version]) {
+                    meta += `\n * @changelog ${change}`;
+                }
+            }
         }
     }
 

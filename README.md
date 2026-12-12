@@ -8,7 +8,7 @@ To get started, run `npm create @gimloader` in the directory you wish to create 
 
 ## Config
 
-There are two ways to set up using the bundler. You can either have one project per script, or a project with multiple workspaces for different scripts. Your config should be the default export from `gimloader.config.js` (`gimloader.config.ts` is also supported if you use Deno or Bun). You can wrap your export in the `singleConfig()` or `workspaceConfig()` functions if you want types.
+There are two ways to set up using the bundler. You can either have one project per script, or a project with multiple workspaces for different scripts. Your config should be the default export from `gimloader.config.js` (`gimloader.config.ts` is also supported). You can wrap your export in the `singleConfig()` or `workspaceConfig()` functions if you want types.
 
 ### Workspace Config
 
@@ -22,6 +22,8 @@ The configuration for the workspace is housed in the file gimloader.config.js in
 - `alias`: An object mapping short names for scripts to the path to them.
 - `autoAlias`: An array of paths to directories that will have all their subdirectories automatically aliased.
 - `plugins`: An array of Esbuild plugins to use.
+- `injectCss`: Whether imported css files should automatically be injected.
+- `maxChangelogVersions`: A maximum number of versions to include in the changelog, with newest being prioritized first.
 - `esbuildOptions`: Options to pass to esbuild.
 
 ### Script Config
@@ -44,7 +46,9 @@ Config is housed in the file gimloader.config.js in the folder where the script 
 - `gamemodes`: A list of gamemode ids that `api.net.onLoad` will only trigger in by default.
 - `outdir`: Where to output the bundled script ("./build" by default). Set to null for the directory root.
 - `plugins`: An array of Esbuild plugins to use.
+- `injectCss`: Whether imported css files should automatically be injected.
 - `esbuildOptions`: Options to pass to esbuild.
+- `maxChangelogVersions`: A maximum number of versions to include in the changelog, with newest being prioritized first.
 - `deprecated`: A message if the script should no longer be used.
 - `changelog`: A list of changes to display when the user updates to the current version.
 

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createHeader } from './addHeaders.js';
 import { SingleConfigSchemaType, WorkspaceConfigSchemaType } from './schema.js';
+import injectCss from './injectCss.js';
 
 // In order of precedence
 export const configFiles = [
@@ -13,14 +14,7 @@ export const configFiles = [
     "GL.config.js"
 ];
 
-export function createEsbuildConfig(config: SingleConfigSchemaType, baseConfig?: WorkspaceConfigSchemaType, path?: string): BuildOptions {
-    let input = path ? join(path, config.input) : config.input;
-
-    let plugins: Plugin[] = [];
-    if(config.plugins) plugins.push(...config.plugins);
-    if(baseConfig?.plugins) plugins.push(...baseConfig.plugins);
-
-    // Determine where to place the file
+export function getOutfile(config: SingleConfigSchemaType, baseConfig?: WorkspaceConfigSchemaType, path?: string) {
     let outfile = "";
     if(baseConfig && path) {
         if(baseConfig.relativeOutput) {
@@ -39,24 +33,35 @@ export function createEsbuildConfig(config: SingleConfigSchemaType, baseConfig?:
         if(config.outdir) outfile = config.outdir;
         else if(config.outdir === undefined) outfile = "build";
     }
-    outfile = join(outfile, `${config.name}.js`);
+    return join(outfile, `${config.name}.js`);
+}
+
+export function createEsbuildConfig(config: SingleConfigSchemaType, baseConfig?: WorkspaceConfigSchemaType, path?: string): BuildOptions {
+    let input = path ? join(path, config.input) : config.input;
+
+    let plugins: Plugin[] = [];
+    if(config.plugins) plugins.push(...config.plugins);
+    if(baseConfig?.plugins) plugins.push(...baseConfig.plugins);
+
+    // Add the injectCss plugin if needed
+    const shouldInjectCss = config.injectCss ?? baseConfig?.injectCss;
+    if(shouldInjectCss) plugins.push(injectCss());
 
     return {
         entryPoints: [input],
         mainFields: ["svelte", "browser", "module", "main"],
         conditions: ["svelte", "browser"],
         bundle: true,
-        outfile,
+        outfile: getOutfile(config, baseConfig, path),
         format: "esm",
         plugins,
         banner: {
-            "js": createHeader(config)
+            "js": createHeader(config, baseConfig)
         },
         jsx: "transform",
-        jsxFactory: "GL.React.createElement",
-        loader: {
-            ".css": "text"
-        },
+        jsxFactory: "api.React.createElement",
+        jsxFragment: "api.React.Fragment",
+        loader: shouldInjectCss ? undefined : { ".css": "text" },
         ...baseConfig?.esbuildOptions,
         ...config.esbuildOptions
     }
